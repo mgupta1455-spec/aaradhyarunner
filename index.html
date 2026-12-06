@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff7a00">
+  <meta name="description" content="Rail Rush India — an endless runner through Ghaziabad, Lucknow, Kanpur and Shrirampur.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Rail Rush India</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 3D canvas goes here -->
+  <div id="game"></div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="menu" class="screen">
+    <div class="topbar">
+      <div class="pill coins"><span class="coin-ico"></span><span id="menuCoins">0</span></div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="btnDaily" title="Daily reward">🎁</button>
+        <button class="icon-btn" id="btnScores" title="Top 10 high scores">🏆</button>
+        <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="logo">
+      <div class="logo-main">RAIL RUSH</div>
+      <div class="logo-sub">INDIA</div>
+    </div>
+
+    <div class="city-picker">
+      <button class="arrow" id="cityPrev" aria-label="Previous city">‹</button>
+      <div class="city-card" id="cityCard">
+        <div class="city-hindi" id="cityHindi"></div>
+        <div class="city-name" id="cityName"></div>
+        <div class="city-state" id="cityState"></div>
+        <div class="city-tag" id="cityTag"></div>
+        <div class="city-best" id="cityBest"></div>
+        <div class="city-lock" id="cityLock">🔒</div>
+      </div>
+      <button class="arrow" id="cityNext" aria-label="Next city">›</button>
+    </div>
+    <div class="dots" id="cityDots"></div>
+
+    <div class="actions">
+      <button class="btn btn-play" id="btnPlay">▶ PLAY</button>
+      <div class="row">
+        <button class="btn btn-blue" id="btnShop">🛒 SHOP</button>
+        <button class="btn btn-orange" id="btnWardrobe">👕 WARDROBE</button>
+        <button class="btn btn-purple" id="btnHelp">❓ HELP</button>
+      </div>
+      <div class="runner-line">Runner: <b id="runnerName">Raju</b> · Hoverboards: <b id="menuBoards">0</b></div>
+    </div>
+  </section>
+
+  <!-- ================= HUD (in game) ================= -->
+  <section id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-score" id="hudScore">0</div>
+        <div class="hud-dist" id="hudDist">0 m</div>
+      </div>
+      <div class="hud-center">
+        <div class="lvl-badge">LV <span id="hudLevel">1</span></div>
+        <div class="lvl-bar"><div id="hudLevelBar"></div></div>
+        <div class="hud-mult" id="hudMult">×1</div>
+      </div>
+      <div class="hud-right">
+        <div class="pill coins small"><span class="coin-ico"></span><span id="hudCoins">0</span></div>
+        <button class="icon-btn hud-btn" id="btnPause" aria-label="Pause">⏸</button>
+      </div>
+    </div>
+    <div id="powerBars"></div>
+    <button class="hud-btn board-btn" id="btnBoard">🛹<span id="hudBoards">0</span></button>
+  </section>
+
+  <!-- toast messages (level up, power-ups...) -->
+  <div id="toast" class="hidden"><div id="toastMain"></div><div id="toastSub"></div></div>
+
+  <!-- ================= PAUSE ================= -->
+  <section id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button class="btn btn-play" id="btnResume">▶ RESUME</button>
+      <button class="btn btn-blue" id="btnPauseSettings">⚙️ SETTINGS</button>
+      <button class="btn btn-red" id="btnQuit">🏠 HOME</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER ================= -->
+  <section id="over" class="overlay hidden">
+    <div class="panel">
+      <h2 id="overTitle">Crashed!</h2>
+      <div class="newbest hidden" id="overNewBest">⭐ NEW BEST ⭐</div>
+      <div class="hs-box hidden" id="overHs">
+        <div class="hs-rank" id="overHsRank">🏆 #1 in the Top 10!</div>
+        <div class="hs-name">
+          <input id="overHsName" maxlength="12" placeholder="Your name" autocomplete="off" enterkeyhint="done">
+          <button class="btn btn-blue small" id="btnHsSave">SAVE</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div><span>Score</span><b id="overScore">0</b></div>
+        <div><span>Coins</span><b id="overCoins">0</b></div>
+        <div><span>Distance</span><b id="overDist">0 m</b></div>
+        <div><span>Level</span><b id="overLevel">1</b></div>
+        <div><span>Best</span><b id="overBest">0</b></div>
+      </div>
+      <button class="btn btn-orange" id="btnRevive">❤️ REVIVE · <span id="reviveCost">300</span> <span class="coin-ico"></span></button>
+      <button class="btn btn-play" id="btnRetry">↻ PLAY AGAIN</button>
+      <div class="row">
+        <button class="btn btn-purple" id="btnOverScores">🏆 TOP 10</button>
+        <button class="btn btn-blue" id="btnOverShop">🛒 SHOP</button>
+        <button class="btn btn-red" id="btnHome">🏠 HOME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WARDROBE (buy / customise outfits) ================= -->
+  <section id="wardrobe" class="wardrobe hidden">
+    <div class="wr-top">
+      <button class="icon-btn" id="wrBack" aria-label="Back">‹</button>
+      <div class="pill coins"><span class="coin-ico"></span><span id="wrCoins">0</span></div>
+    </div>
+    <div class="wr-drag" id="wrDrag" title="Drag to turn the runner"></div>
+    <div class="wr-panel">
+      <div class="wr-runners" id="wrRunners"></div>
+      <div class="tabs" id="wrSlots"></div>
+      <div class="wr-items" id="wrItems"></div>
+      <div class="row wr-actions">
+        <button class="btn btn-purple" id="wrRandom">🎲 RANDOM</button>
+        <button class="btn btn-blue" id="wrReset">↺ DEFAULT</button>
+        <button class="btn btn-gold hidden" id="wrBuy">BUY</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TOP 10 HIGH SCORES ================= -->
+  <section id="scores" class="overlay hidden">
+    <div class="panel wide">
+      <div class="panel-head"><h2>🏆 Top 10</h2><button class="close" data-close="scores">✕</button></div>
+      <div class="tabs" id="scoreTabs"></div>
+      <ol class="score-list" id="scoreList"></ol>
+      <p class="note">High scores are saved on this device.</p>
+    </div>
+  </section>
+
+  <!-- ================= SHOP ================= -->
+  <section id="shop" class="overlay hidden">
+    <div class="panel wide">
+      <div class="panel-head">
+        <h2>Shop</h2>
+        <div class="pill coins"><span class="coin-ico"></span><span id="shopCoins">0</span></div>
+        <button class="close" data-close="shop">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="runners">Runners</button>
+        <button class="tab" data-tab="cities">Cities</button>
+        <button class="tab" data-tab="upgrades">Power-ups</button>
+        <button class="tab" data-tab="outfits">Outfits</button>
+        <button class="tab" data-tab="items">Items</button>
+      </div>
+      <div class="shop-list" id="shopList"></div>
+      <p class="note">All items are bought with in-game coins earned by playing. No real money.</p>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="settings" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-head"><h2>Settings</h2><button class="close" data-close="settings">✕</button></div>
+      <label class="toggle"><span>🎵 Music</span><input type="checkbox" id="setMusic"><i></i></label>
+      <label class="toggle"><span>🔊 Sound effects</span><input type="checkbox" id="setSfx"><i></i></label>
+      <label class="toggle"><span>📳 Vibration</span><input type="checkbox" id="setVibrate"><i></i></label>
+      <label class="toggle"><span>✨ High graphics</span><input type="checkbox" id="setQuality"><i></i></label>
+      <button class="btn btn-red small" id="btnReset">Reset progress</button>
+      <p class="note">Rail Rush India · made with Three.js · v1.0</p>
+    </div>
+  </section>
+
+  <!-- ================= HOW TO PLAY ================= -->
+  <section id="help" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-head"><h2>How to play</h2><button class="close" data-close="help">✕</button></div>
+      <div class="help-grid">
+        <div><b>Move</b><span>Swipe ← → &nbsp;|&nbsp; Arrow keys / A D</span></div>
+        <div><b>Jump</b><span>Swipe ↑ &nbsp;|&nbsp; ↑ / W / Space</span></div>
+        <div><b>Roll</b><span>Swipe ↓ &nbsp;|&nbsp; ↓ / S</span></div>
+        <div><b>Hoverboard</b><span>Double-tap &nbsp;|&nbsp; B key — saves you from one crash</span></div>
+        <div><b>Pause</b><span>⏸ button &nbsp;|&nbsp; Esc / P</span></div>
+      </div>
+      <ul class="help-list">
+        <li>Jump over <b>red-white</b> barriers, roll under <b>yellow-black</b> ones.</li>
+        <li>Use the <b>ramps</b> to run on top of trains. Watch out for trains with headlights — they are coming at you!</li>
+        <li>Every <b>500 m</b> you reach a new <b>level</b>: faster speed, more points, bonus coins.</li>
+        <li>Grab power-ups: 🧲 Magnet, 2× Score, 👟 Super Jump, 🚀 Rocket Pack. Upgrade them in the Shop.</li>
+        <li>Spend coins on new runners, cities, upgrades and hoverboards.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- three.js (bundled locally, MIT licence) + game scripts -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
